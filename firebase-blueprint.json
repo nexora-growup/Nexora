@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "SiteVisit": {
+      "title": "SiteVisit",
+      "description": "Anonymous non-PII visit record sent when a visitor opens Nexora.",
+      "type": "object",
+      "properties": {
+        "visitorKey": {
+          "type": "string",
+          "description": "Anonymous browser-generated session/visitor identifier.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "host": {
+          "type": "string",
+          "description": "Hostname where Nexora was opened (e.g. growup-nexora.github.io).",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "referrerHost": {
+          "type": "string",
+          "description": "Referring domain or direct.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "deviceType": {
+          "type": "string",
+          "description": "Form factor category.",
+          "enum": ["mobile", "tablet", "desktop"]
+        },
+        "os": {
+          "type": "string",
+          "description": "Operating system label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "browser": {
+          "type": "string",
+          "description": "Browser family label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "language": {
+          "type": "string",
+          "description": "Browser language tag.",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "screen": {
+          "type": "string",
+          "description": "Viewport/screen size bucket.",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "initialTab": {
+          "type": "string",
+          "description": "Active Nexora tab on arrival.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the visit."
+        }
+      },
+      "required": [
+        "visitorKey",
+        "host",
+        "referrerHost",
+        "deviceType",
+        "os",
+        "browser",
+        "language",
+        "screen",
+        "initialTab",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/site_visits/{visitId}": {
+      "schema": "SiteVisit",
+      "description": "Append-only anonymous site visit records; readable and manageable strictly by the verified owner."
+    }
+  }
+}

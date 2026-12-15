@@ -3,6 +3,7 @@
   "appId": "1:769875820418:web:176a72087237888a01599b",
   "apiKey": "AIzaSyDH3Wcj9PriFiJOFHXyknmAILZQB-ooUKo",
   "authDomain": "gen-lang-client-0726952385.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-horizonsrecherch-ab1959a3-7d99-499a-b1f6-cd973ba782e3",
   "storageBucket": "gen-lang-client-0726952385.firebasestorage.app",
   "messagingSenderId": "769875820418",
   "measurementId": "",

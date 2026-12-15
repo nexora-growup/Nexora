@@ -1,0 +1,92 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'hsb.centre33@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSiteVisit(data) {
+      return data.keys().hasAll([
+          'visitorKey',
+          'host',
+          'referrerHost',
+          'deviceType',
+          'os',
+          'browser',
+          'language',
+          'screen',
+          'initialTab',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'visitorKey',
+          'host',
+          'referrerHost',
+          'deviceType',
+          'os',
+          'browser',
+          'language',
+          'screen',
+          'initialTab',
+          'createdAt'
+        ])
+        && data.visitorKey is string
+        && data.visitorKey.size() >= 8
+        && data.visitorKey.size() <= 64
+        && data.visitorKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.host is string
+        && data.host.size() >= 1
+        && data.host.size() <= 100
+        && data.referrerHost is string
+        && data.referrerHost.size() >= 1
+        && data.referrerHost.size() <= 100
+        && data.deviceType is string
+        && data.deviceType in ['mobile', 'tablet', 'desktop']
+        && data.os is string
+        && data.os.size() >= 1
+        && data.os.size() <= 40
+        && data.browser is string
+        && data.browser.size() >= 1
+        && data.browser.size() <= 40
+        && data.language is string
+        && data.language.size() >= 1
+        && data.language.size() <= 20
+        && data.screen is string
+        && data.screen.size() >= 1
+        && data.screen.size() <= 24
+        && data.initialTab is string
+        && data.initialTab.size() >= 1
+        && data.initialTab.size() <= 32
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /site_visits/{visitId} {
+      allow get: if isValidId(visitId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(visitId) && isValidSiteVisit(incoming());
+      allow update: if false;
+      allow delete: if isValidId(visitId) && isAdmin();
+    }
+  }
+}

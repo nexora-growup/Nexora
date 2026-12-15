@@ -12,10 +12,12 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  Users,
   Zap,
 } from 'lucide-react';
 import {OfflineIndicator, PWAInstallButton} from './components/PWAInstallButton';
 import {SearchPortal} from './components/SearchPortal';
+import {isStudioEnvironment, logSiteVisit} from './utils/visitorTracker';
 
 const GoogleAccessPanel = lazy(() =>
   import('./components/GoogleAccessPanel').then((m) => ({
@@ -67,6 +69,11 @@ const WorkspaceHubPanel = lazy(() =>
     default: m.WorkspaceHubPanel,
   })),
 );
+const VisitorsStudioPanel = lazy(() =>
+  import('./components/VisitorsStudioPanel').then((m) => ({
+    default: m.VisitorsStudioPanel,
+  })),
+);
 
 type TabId =
   | 'search'
@@ -79,7 +86,8 @@ type TabId =
   | 'code'
   | 'translate'
   | 'calc'
-  | 'workspace';
+  | 'workspace'
+  | 'visitors';
 
 const NAV_ITEMS: Array<{
   id: TabId;
@@ -100,7 +108,16 @@ const NAV_ITEMS: Array<{
   {id: 'workspace', label: 'Hub', mobileLabel: 'Hub', icon: CheckSquare},
 ];
 
+const STUDIO_NAV_ITEM: {
+  id: TabId;
+  label: string;
+  mobileLabel: string;
+  icon: React.FC<{className?: string}>;
+} = {id: 'visitors', label: 'Visiteurs', mobileLabel: 'Visites', icon: Users};
+
 export default function App() {
+  const isStudio = isStudioEnvironment();
+  const visibleNavItems = isStudio ? [...NAV_ITEMS, STUDIO_NAV_ITEM] : NAV_ITEMS;
   const [defaultHomeTab, setDefaultHomeTab] = useState<'search' | 'google'>(() => {
     try {
       return localStorage.getItem('nexora_home_tab') === 'google' ? 'google' : 'search';
@@ -153,6 +170,10 @@ export default function App() {
     ogUrlMeta.content = canonicalUrl;
   }, []);
 
+  useEffect(() => {
+    void logSiteVisit(activeTab).catch(() => {});
+  }, []);
+
   const handleNavigateTab = (tab: string) => {
     if (
       tab === 'search' ||
@@ -165,7 +186,8 @@ export default function App() {
       tab === 'code' ||
       tab === 'translate' ||
       tab === 'calc' ||
-      tab === 'workspace'
+      tab === 'workspace' ||
+      (tab === 'visitors' && isStudio)
     ) {
       setActiveTab(tab);
       window.scrollTo({top: 0, behavior: 'smooth'});
@@ -195,7 +217,7 @@ export default function App() {
             aria-label="Navigation principale"
             className="flex items-center gap-2.5 lg:gap-4 overflow-x-auto"
           >
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -296,6 +318,7 @@ export default function App() {
             {activeTab === 'translate' && <LiveTranslatePanel />}
             {activeTab === 'calc' && <CalculatorPanel />}
             {activeTab === 'workspace' && <WorkspaceHubPanel />}
+            {activeTab === 'visitors' && isStudio && <VisitorsStudioPanel />}
           </Suspense>
         )}
       </main>
@@ -306,7 +329,7 @@ export default function App() {
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md pb-safe"
       >
         <div className="flex items-center overflow-x-auto h-13 px-1">
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (

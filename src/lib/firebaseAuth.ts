@@ -1,12 +1,11 @@
-import {initializeApp, getApps, getApp} from 'firebase/app';
 import {
-  getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   type User,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
+import {auth} from './firebase';
 
 export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/tasks',
@@ -16,9 +15,6 @@ export const WORKSPACE_SCOPES = [
 ];
 
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
-
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 for (const scope of WORKSPACE_SCOPES) {
